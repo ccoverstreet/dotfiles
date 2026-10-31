@@ -1,3 +1,5 @@
+include ~/.config/kanshi/config.d/*
+
 profile {
 	output eDP-1 position 0,0 
 }
