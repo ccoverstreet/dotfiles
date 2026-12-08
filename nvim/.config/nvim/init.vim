@@ -35,15 +35,21 @@ Plug 'evanleck/vim-svelte', {'branch': 'main'}
 Plug 'JuliaEditorSupport/julia-vim'
 Plug 'rebelot/kanagawa.nvim'
 Plug 'lukas-reineke/indent-blankline.nvim'
-Plug 'jpalardy/vim-slime', { 'for': 'python' }
+Plug 'jpalardy/vim-slime'
 Plug 'hanschen/vim-ipython-cell', { 'for': 'python' }
 Plug 'slint-ui/vim-slint'
 Plug 'leafoftree/vim-svelte-plugin'
+Plug 'junegunn/fzf'
+Plug 'junegunn/fzf.vim'
 call plug#end()
 
 let g:vim_svelte_plugin_load_full_syntax = 1
 
 let g:indent_blankline_char = '|'
+
+
+:noremap <C-f> :Files<cr>
+:noremap <C-b> :Buffers<cr>
 
 
 "set termguicolors
@@ -58,9 +64,11 @@ hi LineNr ctermbg=NONE guibg=NONE
 
 set fillchars=|
 " hi VertSplit ctermfg=15 ctermbg=15 guifg=15 guibg=15
-
 " Turn of autopairs enable shortcut
 let g:AutoPairsShortcutToggle = ''
+
+
+
 
 " Note taking (Mkd) related code
 "autocmd BufWritePost *.md call MkdWritePost()
@@ -83,34 +91,39 @@ let g:slime_default_config = {
 
 let g:slime_dont_ask_default = 1
 
+function! SendPyBuffer() abort
+	call slime#send_range(1, line('$'))
+endfunction
+
+function! SendPyCell() abort
+	let l:start = search('^##', 'bcnW')
+	let l:estart = l:start ? l:start + 1 : 1
+	let l:end = search('^##', 'nW')
+	let l:end = l:end ? l:end - 1 : line('$')
+	call slime#send_range(l:start, l:end)
+endfunction
+
+function! RunPyFile() abort
+	write
+	call slime#send("%run " . expand('%:p') . "\n")
+endfunction
+
+command! PyBuffer call SendPyBuffer()
+command! PyCell call SendPyCell()
+command! PyRun call RunPyFile()
+
 
 " map <Leader>s to start IPython
 nnoremap <Leader>s :SlimeSend1 ipython<CR>
 
 " map <Leader>r to run script
-nnoremap <Leader>r :IPythonCellRun<CR>
-
-" map <Leader>R to run script and time the execution
-nnoremap <Leader>R :IPythonCellRunTime<CR>
+nnoremap <Leader>r :PyBuffer<CR>
 
 " map <Leader>c to execute the current cell
-nnoremap <Leader>c :IPythonCellExecuteCell<CR>
-
-" map <Leader>C to execute the current cell and jump to the next cell
-nnoremap <Leader>C :IPythonCellExecuteCellJump<CR>
-
-" map <Leader>l to clear IPython screen
-nnoremap <Leader>l :IPythonCellClear<CR>
-
-" map <Leader>x to close all Matplotlib figure windows
-nnoremap <Leader>x :IPythonCellClose<CR>
+nnoremap <Leader>c :PyCell<CR>
 
 " Map to change Ipython directory to current file
 nnoremap <Leader>d :execute 'SlimeSend1 cd ' expand('%:p:h')<CR>
-
-" map [c and ]c to jump to the previous and next cell header
-nnoremap [c :IPythonCellPrevCell<CR>
-nnoremap ]c :IPythonCellNextCell<CR>
 
 :command MkdView !jopen %:p:h/%:p:t:r.pdf
 " End note taking (Mkd) related code
